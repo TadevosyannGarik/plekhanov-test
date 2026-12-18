@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Конструктор теста</title>
+        <link rel="stylesheet" href="css/shadcn.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/mathlive-static.css"
+        />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+                overflow: hidden;
+                background-color: #ffffff;
+                color: #0a0a0a;
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+                font-size: 15px;
+                line-height: 1.5;
+            }
+
+            .builder-app {
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+            }
+
+            /* ---------- ВЕРХНЯЯ ПАНЕЛЬ ---------- */
+            .builder-topbar {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.75rem 1.25rem;
+                border-bottom: 1px solid #e5e5e5;
+                background-color: #ffffff;
+                flex-shrink: 0;
+            }
+            .builder-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
+                padding: 0.375rem 0.625rem;
+                border-radius: 0.375rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+                color: #525252;
+                text-decoration: none;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .builder-back:hover {
+                background-color: #f5f5f5;
+                color: #0a0a0a;
+            }
+            .builder-title-input {
+                flex: 1;
+                min-width: 0;
+                max-width: 32rem;
+                height: 2.25rem;
+                padding: 0 0.75rem;
+                border: 1px solid transparent;
+                border-radius: 0.375rem;
+                font-size: 1rem;
+                font-weight: 700;
+                color: #0a0a0a;
+                background-color: transparent;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+            .builder-title-input:hover {
+                background-color: #fafafa;
+            }
+            .builder-title-input:focus {
+                outline: none;
+                border-color: #0a0a0a;
+                background-color: #ffffff;
+            }
+            .builder-title-input::placeholder {
+                color: #a3a3a3;
+                font-weight: 500;
+            }
+
+            .builder-status {
+                font-size: 0.8125rem;
+                color: #737373;
+                white-space: nowrap;
+            }
+            .builder-status.dirty {
+                color: #eab308;
+            }
+            .builder-status.saved {
+                color: #16a34a;
+            }
+
+            .builder-topbar-actions {
+                display: flex;
+                gap: 0.5rem;
+                align-items: center;
+            }
+            .builder-topbar-actions .btn {
+                height: 2.25rem;
+                padding: 0 1rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+                border-radius: 0.375rem;
+            }
+            .btn-dark {
+                background-color: #0a0a0a;
+                color: #ffffff;
+                border: 1px solid #0a0a0a;
+            }
+            .btn-dark:hover {
+                background-color: #262626;
+            }
+            .btn-dark:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            /* ---------- ОСНОВНАЯ ОБЛАСТЬ ---------- */
+            .builder-body {
+                flex: 1;
+                display: grid;
+                grid-template-columns: 18rem 1fr;
+                overflow: hidden;
+            }
+            @media (max-width: 900px) {
+                .builder-body {
+                    grid-template-columns: 1fr;
+                    grid-template-rows: auto 1fr;
+                }
+            }
+
+            /* ---------- ЛЕВАЯ КОЛОНКА: СПИСОК ВОПРОСОВ ---------- */
+            .questions-sidebar {
+                border-right: 1px solid #e5e5e5;
+                background-color: #fafafa;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            @media (max-width: 900px) {
+                .questions-sidebar {
+                    border-right: none;
+                    border-bottom: 1px solid #e5e5e5;
+                    max-height: 30vh;
+                }
+            }
+            .questions-sidebar-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid #e5e5e5;
+                flex-shrink: 0;
+            }
+            .questions-sidebar-title {
+                font-size: 0.8125rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: #737373;
+            }
+            .questions-count {
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: #0a0a0a;
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                padding: 0.125rem 0.5rem;
+                border-radius: 9999px;
+            }
+            .questions-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 0.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+            .question-item {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                padding: 0.625rem 0.75rem;
+                border-radius: 0.5rem;
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                cursor: pointer;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+            .question-item:hover {
+                border-color: #d4d4d4;
+            }
+            .question-item.active {
+                border-color: #0a0a0a;
+                background-color: #ffffff;
+                box-shadow: 0 0 0 1px #0a0a0a;
+            }
+            .question-item-num {
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 0.375rem;
+                background-color: #f5f5f5;
+                color: #0a0a0a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.8125rem;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+            .question-item.active .question-item-num {
+                background-color: #0a0a0a;
+                color: #ffffff;
+            }
+            .question-item-info {
+                flex: 1;
+                min-width: 0;
+            }
+            .question-item-type {
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: #0a0a0a;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .question-item-meta {
+                font-size: 0.6875rem;
+                color: #737373;
+                margin-top: 0.125rem;
+            }
+            .question-item-actions {
+                display: flex;
+                gap: 0.125rem;
+                flex-shrink: 0;
+            }
+            .question-item-actions button {
+                width: 1.5rem;
+                height: 1.5rem;
+                border-radius: 0.25rem;
+                border: none;
+                background-color: transparent;
+                color: #737373;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .question-item-actions button:hover {
+                background-color: #f0f0f0;
+                color: #0a0a0a;
+            }
+            .question-item-actions button:disabled {
+                opacity: 0.3;
+                cursor: not-allowed;
+            }
+
+            .questions-sidebar-footer {
+                padding: 0.75rem;
+                border-top: 1px solid #e5e5e5;
+                flex-shrink: 0;
+            }
+            .add-question-btn {
+                width: 100%;
+                height: 2.5rem;
+                padding: 0 1rem;
+                border-radius: 0.5rem;
+                border: 1px dashed #d4d4d4;
+                background-color: #ffffff;
+                color: #0a0a0a;
+                font-size: 0.875rem;
+                font-weight: 600;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.375rem;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+            .add-question-btn:hover {
+                border-color: #0a0a0a;
+                background-color: #fafafa;
+            }
+            .add-question-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            /* ---------- ПРАВАЯ КОЛОНКА: РЕДАКТОР ---------- */
+            .editor-pane {
+                overflow-y: auto;
+                padding: 1.5rem 2rem;
+                background-color: #ffffff;
+            }
+            .editor-empty {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                text-align: center;
+                color: #737373;
+            }
+            .editor-empty-icon {
+                width: 3.5rem;
+                height: 3.5rem;
+                border-radius: 0.75rem;
+                background-color: #f5f5f5;
+                color: #a3a3a3;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1rem;
+            }
+            .editor-empty h3 {
+                font-size: 1rem;
+                font-weight: 700;
+                color: #0a0a0a;
+                margin: 0 0 0.375rem;
+            }
+            .editor-empty p {
+                font-size: 0.875rem;
+                margin: 0;
+                max-width: 24rem;
+            }
+
+            .editor-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+            }
+            .editor-header-left {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+            }
+            .editor-question-badge {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.25rem 0.625rem;
+                border-radius: 0.375rem;
+                background-color: #0a0a0a;
+                color: #ffffff;
+                font-size: 0.8125rem;
+                font-weight: 700;
+            }
+            .editor-type-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.25rem 0.625rem;
+                border-radius: 0.375rem;
+                border: 1px solid #e5e5e5;
+                background-color: #fafafa;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                color: #525252;
+            }
+
+            .difficulty-picker {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+                padding: 0.1875rem;
+                border-radius: 0.5rem;
+                border: 1px solid #e5e5e5;
+                background-color: #fafafa;
+            }
+            .difficulty-picker button {
+                padding: 0.3125rem 0.625rem;
+                border-radius: 0.375rem;
+                border: none;
+                background-color: transparent;
+                color: #737373;
+                font-size: 0.75rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .difficulty-picker button:hover {
+                color: #0a0a0a;
+            }
+            .difficulty-picker button.active {
+                background-color: #0a0a0a;
+                color: #ffffff;
+            }
+            .difficulty-picker button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .editor-section {
+                margin-bottom: 1.25rem;
+            }
+            .editor-label {
+                display: block;
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #0a0a0a;
+                margin-bottom: 0.375rem;
+            }
+            .editor-hint {
+                font-size: 0.8125rem;
+                color: #737373;
+                margin-top: 0.375rem;
+                line-height: 1.5;
+            }
+            .editor-input,
+            .editor-textarea,
+            .editor-select {
+                width: 100%;
+                padding: 0.5rem 0.75rem;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.5rem;
+                font-size: 0.9375rem;
+                color: #0a0a0a;
+                background-color: #ffffff;
+                font-family: inherit;
+                transition:
+                    border-color 0.15s ease,
+                    box-shadow 0.15s ease;
+            }
+            .editor-textarea {
+                min-height: 4.5rem;
+                resize: vertical;
+                line-height: 1.5;
+            }
+            .editor-input:focus,
+            .editor-textarea:focus,
+            .editor-select:focus {
+                outline: none;
+                border-color: #0a0a0a;
+                box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+            }
+            .editor-input:disabled,
+            .editor-textarea:disabled,
+            .editor-select:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background-color: #fafafa;
+            }
+
+            .option-row {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 0.375rem;
+            }
+            .option-row .editor-input {
+                flex: 1;
+            }
+            .option-row-radio {
+                width: 1.125rem;
+                height: 1.125rem;
+                flex-shrink: 0;
+                accent-color: #0a0a0a;
+            }
+            .option-remove-btn {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 0.375rem;
+                border: 1px solid transparent;
+                background-color: transparent;
+                color: #737373;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+                flex-shrink: 0;
+            }
+            .option-remove-btn:hover {
+                background-color: #fef2f2;
+                color: #dc2626;
+            }
+            .add-option-btn {
+                width: 100%;
+                height: 2.25rem;
+                border-radius: 0.5rem;
+                border: 1px dashed #d4d4d4;
+                background-color: #ffffff;
+                color: #525252;
+                font-size: 0.875rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition:
+                    border-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .add-option-btn:hover {
+                border-color: #0a0a0a;
+                color: #0a0a0a;
+            }
+
+            .preview-box {
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                background-color: #fafafa;
+                padding: 1rem 1.125rem;
+            }
+            .preview-label {
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: #737373;
+                margin-bottom: 0.625rem;
+            }
+
+            /* ---------- ВКЛАДКА ПАРАМЕТРОВ ---------- */
+            .params-pane {
+                overflow-y: auto;
+                padding: 1.5rem 2rem;
+                background-color: #ffffff;
+            }
+            .params-section {
+                max-width: 44rem;
+                margin-bottom: 1.75rem;
+            }
+            .params-section-title {
+                font-size: 0.9375rem;
+                font-weight: 700;
+                color: #0a0a0a;
+                margin: 0 0 0.75rem;
+            }
+            .params-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+                gap: 0.875rem;
+            }
+            .params-field {
+                display: flex;
+                flex-direction: column;
+                gap: 0.375rem;
+            }
+            .params-field label {
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: #0a0a0a;
+            }
+            .params-field .editor-input {
+                font-size: 0.875rem;
+            }
+            .code-input-row {
+                display: flex;
+                gap: 0.5rem;
+            }
+            .code-input-row .editor-input {
+                flex: 1;
+                font-family: "Courier New", monospace;
+                letter-spacing: 0.1em;
+                text-align: center;
+                font-size: 1rem;
+            }
+            .regen-btn {
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 0.5rem;
+                border: 1px solid #e5e5e5;
+                background-color: #ffffff;
+                color: #525252;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.125rem;
+                transition: background-color 0.15s ease;
+            }
+            .regen-btn:hover {
+                background-color: #f5f5f5;
+            }
+
+            /* ---------- БАННЕР БЛОКИРОВКИ ---------- */
+            .locked-banner {
+                padding: 0.875rem 1.25rem;
+                background-color: #fef3c7;
+                border-bottom: 1px solid #fde68a;
+                font-size: 0.875rem;
+                color: #92400e;
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                flex-shrink: 0;
+            }
+            .locked-banner svg {
+                flex-shrink: 0;
+            }
+
+            /* ---------- МЕНЮ ВЫБОРА ТИПА ---------- */
+            .type-menu-overlay {
+                position: fixed;
+                inset: 0;
+                background-color: rgba(0, 0, 0, 0.4);
+                z-index: 500;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1rem;
+            }
+            .type-menu {
+                background-color: #ffffff;
+                border-radius: 0.75rem;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+                width: 100%;
+                max-width: 28rem;
+                overflow: hidden;
+            }
+            .type-menu-head {
+                padding: 1rem 1.25rem;
+                border-bottom: 1px solid #e5e5e5;
+            }
+            .type-menu-title {
+                font-size: 1rem;
+                font-weight: 700;
+                color: #0a0a0a;
+            }
+            .type-menu-list {
+                padding: 0.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.125rem;
+            }
+            .type-menu-item {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.625rem 0.875rem;
+                border-radius: 0.5rem;
+                border: none;
+                background-color: transparent;
+                cursor: pointer;
+                text-align: left;
+                transition: background-color 0.15s ease;
+                width: 100%;
+            }
+            .type-menu-item:hover {
+                background-color: #f5f5f5;
+            }
+            .type-menu-num {
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 0.375rem;
+                background-color: #f5f5f5;
+                color: #0a0a0a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.8125rem;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+            .type-menu-info {
+                display: flex;
+                flex-direction: column;
+                gap: 0.125rem;
+            }
+            .type-menu-name {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #0a0a0a;
+            }
+            .type-menu-desc {
+                font-size: 0.75rem;
+                color: #737373;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="builder-app">
+            <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+            <header class="builder-topbar">
+                <a href="dashboard.html" class="builder-back">
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    Назад
+                </a>
+
+                <input
+                    type="text"
+                    class="builder-title-input"
+                    id="test-title"
+                    placeholder="Название теста..."
+                />
+
+                <span class="builder-status" id="save-status"></span>
+
+                <div class="builder-topbar-actions">
+                    <button
+                        type="button"
+                        class="btn btn-outline"
+                        id="params-btn"
+                    >
+                        Параметры
+                    </button>
+                    <button type="button" class="btn btn-dark" id="save-btn">
+                        Сохранить
+                    </button>
+                </div>
+            </header>
+
+            <!-- БАННЕР БЛОКИРОВКИ -->
+            <div class="locked-banner" id="locked-banner" hidden>
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Тест заблокирован для редактирования: по нему уже есть
+                завершённые попытки.
+            </div>
+
+            <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+            <div class="builder-body">
+                <!-- Левая колонка: список вопросов -->
+                <aside class="questions-sidebar">
+                    <div class="questions-sidebar-head">
+                        <span class="questions-sidebar-title">Вопросы</span>
+                        <span class="questions-count" id="questions-count"
+                            >0</span
+                        >
+                    </div>
+                    <div class="questions-list" id="questions-list"></div>
+                    <div class="questions-sidebar-footer">
+                        <button
+                            type="button"
+                            class="add-question-btn"
+                            id="add-question-btn"
+                        >
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M12 5v14" />
+                                <path d="M5 12h14" />
+                            </svg>
+                            Добавить вопрос
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Правая колонка: редактор -->
+                <div class="editor-pane" id="editor-pane"></div>
+
+                <!-- Вкладка параметров (скрыта по умолчанию) -->
+                <div class="params-pane" id="params-pane" hidden>
+                    <div class="params-section">
+                        <h3 class="params-section-title">Основные параметры</h3>
+                        <div class="params-grid">
+                            <div class="params-field">
+                                <label for="test-description">Описание</label>
+                                <textarea
+                                    id="test-description"
+                                    class="editor-textarea"
+                                    rows="2"
+                                    placeholder="Краткое описание (необязательно)"
+                                ></textarea>
+                            </div>
+                            <div class="params-field">
+                                <label for="test-code"
+                                    >Код теста (6 цифр)</label
+                                >
+                                <div class="code-input-row">
+                                    <input
+                                        type="text"
+                                        id="test-code"
+                                        class="editor-input"
+                                        inputmode="numeric"
+                                        maxlength="6"
+                                        placeholder="000000"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="regen-btn"
+                                        id="regenerate-code-btn"
+                                        title="Сгенерировать новый код"
+                                    >
+                                        ↻
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="params-field">
+                                <label for="test-time-limit"
+                                    >Таймер (минут)</label
+                                >
+                                <input
+                                    type="number"
+                                    id="test-time-limit"
+                                    class="editor-input"
+                                    min="1"
+                                    placeholder="Без ограничения"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="params-section">
+                        <h3 class="params-section-title">Пороги оценок</h3>
+                        <div class="params-grid">
+                            <div class="params-field">
+                                <label for="th-excellent">Отлично от (%)</label>
+                                <input
+                                    type="number"
+                                    id="th-excellent"
+                                    class="editor-input"
+                                    value="85"
+                                    min="0"
+                                    max="100"
+                                />
+                            </div>
+                            <div class="params-field">
+                                <label for="th-good">Хорошо от (%)</label>
+                                <input
+                                    type="number"
+                                    id="th-good"
+                                    class="editor-input"
+                                    value="70"
+                                    min="0"
+                                    max="100"
+                                />
+                            </div>
+                            <div class="params-field">
+                                <label for="th-satisfactory"
+                                    >Удовлетворительно от (%)</label
+                                >
+                                <input
+                                    type="number"
+                                    id="th-satisfactory"
+                                    class="editor-input"
+                                    value="50"
+                                    min="0"
+                                    max="100"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+        <script src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js"></script>
+
+        <script src="js/config.js"></script>
+        <script src="js/supabase-client.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/toast.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/builder-types.js"></script>
+        <script src="js/builder.js"></script>
+    </body>
+</html>

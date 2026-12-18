@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Панель управления — Тестирование студентов</title>
+        <link rel="stylesheet" href="css/shadcn.css" />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                height: 100%;
+                overflow: hidden;
+                background-color: #ffffff;
+                color: #0a0a0a;
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+                font-size: 15px;
+                line-height: 1.5;
+            }
+
+            .app {
+                display: grid;
+                grid-template-columns: 15rem 1fr;
+                height: 100vh;
+            }
+            @media (max-width: 900px) {
+                .app {
+                    grid-template-columns: 1fr;
+                }
+                .sidebar {
+                    display: none;
+                }
+            }
+
+            /* ---------- САЙДБАР ---------- */
+            .sidebar {
+                background-color: #fafafa;
+                border-right: 1px solid #e5e5e5;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .sidebar-brand {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 1rem 1.25rem;
+                font-weight: 700;
+                font-size: 1rem;
+                border-bottom: 1px solid #e5e5e5;
+                text-decoration: none;
+                color: #0a0a0a;
+            }
+            .sidebar-brand-mark {
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 0.375rem;
+                background-color: #0a0a0a;
+                color: #ffffff;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 0.6875rem;
+            }
+            .sidebar-nav {
+                flex: 1;
+                padding: 0.75rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.125rem;
+            }
+            .sidebar-link {
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                padding: 0.625rem 0.75rem;
+                border-radius: 0.375rem;
+                font-size: 0.9375rem;
+                font-weight: 500;
+                color: #525252;
+                text-decoration: none;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .sidebar-link:hover {
+                background-color: #f0f0f0;
+                color: #0a0a0a;
+            }
+            .sidebar-link.active {
+                background-color: #0a0a0a;
+                color: #ffffff;
+            }
+            .sidebar-link svg {
+                flex-shrink: 0;
+            }
+            .sidebar-footer {
+                padding: 0.75rem;
+                border-top: 1px solid #e5e5e5;
+            }
+            .sidebar-user {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8125rem;
+                color: #737373;
+                margin-bottom: 0.375rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .sidebar-logout {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                gap: 0.625rem;
+                padding: 0.625rem 0.75rem;
+                border-radius: 0.375rem;
+                border: 1px solid #e5e5e5;
+                background-color: #ffffff;
+                font-size: 0.875rem;
+                font-weight: 500;
+                color: #525252;
+                cursor: pointer;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .sidebar-logout:hover {
+                background-color: #f0f0f0;
+                color: #0a0a0a;
+            }
+
+            /* ---------- ОСНОВНАЯ ОБЛАСТЬ ---------- */
+            .main {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 0.875rem 1.5rem;
+                border-bottom: 1px solid #e5e5e5;
+                background-color: #ffffff;
+                flex-shrink: 0;
+            }
+            .topbar-title {
+                font-size: 1.125rem;
+                font-weight: 700;
+                color: #0a0a0a;
+            }
+            .topbar-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .topbar-actions .btn {
+                height: 2.25rem;
+                padding: 0 1rem;
+                font-size: 0.875rem;
+                font-weight: 500;
+                border-radius: 0.375rem;
+            }
+            .btn-dark {
+                background-color: #0a0a0a;
+                color: #ffffff;
+                border: 1px solid #0a0a0a;
+            }
+            .btn-dark:hover {
+                background-color: #262626;
+            }
+
+            .content {
+                flex: 1;
+                overflow: hidden;
+                padding: 1.25rem 1.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            /* ---------- СТАТИСТИКА ---------- */
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.75rem;
+                flex-shrink: 0;
+            }
+            @media (max-width: 1100px) {
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            .stat-card {
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                padding: 0.875rem 1rem;
+            }
+            .stat-label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+                color: #737373;
+                margin-bottom: 0.375rem;
+            }
+            .stat-value {
+                font-size: 1.75rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                color: #0a0a0a;
+                line-height: 1;
+            }
+            .stat-sub {
+                font-size: 0.75rem;
+                color: #737373;
+                margin-top: 0.375rem;
+            }
+
+            /* ---------- ГРАФИКИ ---------- */
+            .middle-grid {
+                display: grid;
+                grid-template-columns: 1.3fr 1fr;
+                gap: 0.75rem;
+                flex-shrink: 0;
+            }
+            @media (max-width: 1100px) {
+                .middle-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            .panel {
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                padding: 1rem 1.125rem;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .panel-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 0.875rem;
+                flex-shrink: 0;
+            }
+            .panel-title {
+                font-size: 0.9375rem;
+                font-weight: 700;
+                color: #0a0a0a;
+            }
+            .panel-sub {
+                font-size: 0.75rem;
+                color: #737373;
+            }
+            .chart-wrap {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* ---------- СПИСОК ТЕСТОВ ---------- */
+            .tests-panel {
+                flex: 1;
+                min-height: 0;
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                padding: 1rem 1.125rem;
+                display: flex;
+                flex-direction: column;
+            }
+            .tests-panel-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 0.75rem;
+                flex-shrink: 0;
+            }
+            .tests-panel-title {
+                font-size: 0.9375rem;
+                font-weight: 700;
+                color: #0a0a0a;
+            }
+            .tests-list {
+                flex: 1;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                min-height: 0;
+            }
+            .test-row {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.75rem 0.875rem;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.5rem;
+                background-color: #ffffff;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+            .test-row:hover {
+                border-color: #d4d4d4;
+                background-color: #fafafa;
+            }
+            .test-row-info {
+                flex: 1;
+                min-width: 0;
+            }
+            .test-row-title {
+                font-size: 0.9375rem;
+                font-weight: 600;
+                color: #0a0a0a;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .test-row-meta {
+                font-size: 0.75rem;
+                color: #737373;
+                margin-top: 0.25rem;
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            .test-row-actions {
+                display: flex;
+                gap: 0.25rem;
+                flex-shrink: 0;
+            }
+            .test-row-actions .btn {
+                height: 2rem;
+                padding: 0 0.625rem;
+                font-size: 0.75rem;
+                font-weight: 500;
+                border-radius: 0.3125rem;
+            }
+            .badge-sm {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.125rem 0.4375rem;
+                border-radius: 0.25rem;
+                font-size: 0.6875rem;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+            .badge-open {
+                background-color: #dcfce7;
+                color: #16a34a;
+            }
+            .badge-closed {
+                background-color: #f5f5f5;
+                color: #737373;
+            }
+
+            .pagination {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 0.75rem;
+                flex-shrink: 0;
+            }
+            .pagination-info {
+                font-size: 0.75rem;
+                color: #737373;
+            }
+            .pagination-controls {
+                display: flex;
+                gap: 0.25rem;
+                align-items: center;
+            }
+            .pagination-btn {
+                min-width: 2rem;
+                height: 2rem;
+                padding: 0 0.5rem;
+                border-radius: 0.3125rem;
+                border: 1px solid #e5e5e5;
+                background-color: #ffffff;
+                color: #525252;
+                font-size: 0.8125rem;
+                font-weight: 600;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+            }
+            .pagination-btn:hover:not(:disabled) {
+                background-color: #f0f0f0;
+                color: #0a0a0a;
+            }
+            .pagination-btn:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+            .pagination-btn.active {
+                background-color: #0a0a0a;
+                color: #ffffff;
+                border-color: #0a0a0a;
+            }
+
+            .empty-state {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                color: #737373;
+                font-size: 0.875rem;
+            }
+
+            /* ---------- ГОРИЗОНТАЛЬНЫЙ ГРАФИК ---------- */
+            .hbar-list {
+                display: flex;
+                flex-direction: column;
+                gap: 0.625rem;
+                width: 100%;
+            }
+            .hbar-row {
+                display: grid;
+                grid-template-columns: 9rem 1fr 2.5rem;
+                gap: 0.625rem;
+                align-items: center;
+            }
+            .hbar-label {
+                font-size: 0.8125rem;
+                font-weight: 500;
+                color: #0a0a0a;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .hbar-track {
+                height: 1.25rem;
+                background-color: #f5f5f5;
+                border-radius: 0.3125rem;
+                overflow: hidden;
+                position: relative;
+            }
+            .hbar-fill {
+                height: 100%;
+                background-color: #0a0a0a;
+                border-radius: 0.3125rem;
+                transition: width 0.4s ease;
+                min-width: 2px;
+            }
+            .hbar-value {
+                font-size: 0.8125rem;
+                font-weight: 700;
+                color: #0a0a0a;
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* ---------- КОЛЬЦЕВОЙ ГРАФИК ---------- */
+            .donut-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 1.5rem;
+                flex-wrap: wrap;
+            }
+            .donut-legend {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .donut-legend-row {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.8125rem;
+            }
+            .donut-legend-dot {
+                width: 0.625rem;
+                height: 0.625rem;
+                border-radius: 9999px;
+                flex-shrink: 0;
+            }
+            .donut-legend-label {
+                color: #0a0a0a;
+                font-weight: 500;
+            }
+            .donut-legend-value {
+                color: #737373;
+                margin-left: auto;
+                font-variant-numeric: tabular-nums;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <!-- САЙДБАР -->
+            <aside class="sidebar">
+                <a href="dashboard.html" class="sidebar-brand">
+                    <span class="sidebar-brand-mark">РЭУ</span>
+                    <span>Тестирование</span>
+                </a>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard.html" class="sidebar-link active">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        Дашборд
+                    </a>
+                    <a href="dashboard.html#tests" class="sidebar-link">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path
+                                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                            />
+                            <path d="M14 2v6h6" />
+                            <path d="M16 13H8" />
+                            <path d="M16 17H8" />
+                            <path d="M10 9H8" />
+                        </svg>
+                        Тесты
+                    </a>
+                    <a href="builder.html" class="sidebar-link">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M12 5v14" />
+                            <path d="M5 12h14" />
+                        </svg>
+                        Создать тест
+                    </a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-user" id="sidebar-user"></div>
+                    <button class="sidebar-logout" id="logout-btn">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Выйти
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+            <main class="main">
+                <header class="topbar">
+                    <div class="topbar-title">Панель управления</div>
+                    <div class="topbar-actions">
+                        <a href="builder.html" class="btn btn-dark"
+                            >+ Создать тест</a
+                        >
+                    </div>
+                </header>
+
+                <div class="content">
+                    <!-- Статистика -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Всего тестов</div>
+                            <div class="stat-value" id="stat-total">—</div>
+                            <div class="stat-sub" id="stat-total-sub">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Открытых</div>
+                            <div class="stat-value" id="stat-open">—</div>
+                            <div class="stat-sub" id="stat-open-sub">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Попыток</div>
+                            <div class="stat-value" id="stat-attempts">—</div>
+                            <div class="stat-sub" id="stat-attempts-sub">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Средний %</div>
+                            <div class="stat-value" id="stat-avg">—</div>
+                            <div class="stat-sub" id="stat-avg-sub">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Графики -->
+                    <div class="middle-grid">
+                        <div class="panel">
+                            <div class="panel-head">
+                                <div class="panel-title">Попытки по тестам</div>
+                                <div
+                                    class="panel-sub"
+                                    id="chart-attempts-sub"
+                                ></div>
+                            </div>
+                            <div class="chart-wrap" id="chart-attempts"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-head">
+                                <div class="panel-title">
+                                    Распределение оценок
+                                </div>
+                                <div
+                                    class="panel-sub"
+                                    id="chart-grades-sub"
+                                ></div>
+                            </div>
+                            <div class="chart-wrap" id="chart-grades"></div>
+                        </div>
+                    </div>
+
+                    <!-- Список тестов + пагинация -->
+                    <div class="tests-panel">
+                        <div class="tests-panel-head">
+                            <div class="tests-panel-title">Мои тесты</div>
+                        </div>
+                        <div class="tests-list" id="tests-list"></div>
+                        <div class="pagination" id="pagination" hidden>
+                            <div
+                                class="pagination-info"
+                                id="pagination-info"
+                            ></div>
+                            <div
+                                class="pagination-controls"
+                                id="pagination-controls"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+        <script src="js/config.js"></script>
+        <script src="js/supabase-client.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/toast.js"></script>
+        <script src="js/auth.js"></script>
+        <script>
+            (function () {
+                "use strict";
+
+                var PAGE_SIZE = 3;
+                var state = {
+                    tests: [],
+                    attempts: [],
+                    currentPage: 1,
+                    stats: {},
+                };
+
+                var els = {};
+
+                // ---------- ЗАГРУЗКА ----------
+                function loadData() {
+                    var client = Auth.getClient();
+
+                    return client
+                        .from("tests")
+                        .select(
+                            "id, title, description, code, is_open, time_limit_minutes, created_at",
+                        )
+                        .order("created_at", { ascending: false })
+                        .then(function (res) {
+                            if (res.error) throw res.error;
+                            state.tests = res.data || [];
+
+                            if (state.tests.length === 0) return [];
+
+                            var ids = state.tests.map(function (t) {
+                                return t.id;
+                            });
+                            return client
+                                .from("attempts")
+                                .select(
+                                    "id, test_id, percent, grade, finished_at",
+                                )
+                                .in("test_id", ids)
+                                .then(function (attRes) {
+                                    if (attRes.error) throw attRes.error;
+                                    state.attempts = attRes.data || [];
+                                });
+                        })
+                        .then(function () {
+                            computeStats();
+                            renderStats();
+                            renderAttemptsChart();
+                            renderGradesChart();
+                            renderTestsPage();
+                        });
+                }
+
+                function computeStats() {
+                    var total = state.tests.length;
+                    var open = state.tests.filter(function (t) {
+                        return t.is_open;
+                    }).length;
+                    var attempts = state.attempts.length;
+                    var avg = 0;
+                    if (attempts > 0) {
+                        var sum = state.attempts.reduce(function (s, a) {
+                            return s + (a.percent || 0);
+                        }, 0);
+                        avg = Math.round((sum / attempts) * 10) / 10;
+                    }
+                    state.stats = {
+                        total: total,
+                        open: open,
+                        attempts: attempts,
+                        avg: avg,
+                    };
+                }
+
+                function renderStats() {
+                    var s = state.stats;
+                    els.statTotal.textContent = s.total;
+                    els.statTotalSub.textContent = "всего в системе";
+                    els.statOpen.textContent = s.open;
+                    els.statOpenSub.textContent =
+                        s.open === 1 ? "открыт сейчас" : "открыто сейчас";
+                    els.statAttempts.textContent = s.attempts;
+                    els.statAttemptsSub.textContent = "завершённых попыток";
+                    els.statAvg.textContent = s.avg ? s.avg + "%" : "—";
+                    els.statAvgSub.textContent = "средний результат";
+                }
+
+                // ---------- ГОРИЗОНТАЛЬНЫЙ ГРАФИК ПОПЫТОК ----------
+                function renderAttemptsChart() {
+                    var container = els.chartAttempts;
+                    Utils.clear(container);
+
+                    if (state.tests.length === 0) {
+                        container.appendChild(
+                            Utils.el("p", {
+                                className: "text-muted",
+                                text: "Нет данных",
+                            }),
+                        );
+                        els.chartAttemptsSub.textContent = "";
+                        return;
+                    }
+
+                    var counts = {};
+                    state.attempts.forEach(function (a) {
+                        counts[a.test_id] = (counts[a.test_id] || 0) + 1;
+                    });
+
+                    // Топ-5 тестов по попыткам (сортировка по количеству, затем по дате)
+                    var sorted = state.tests
+                        .slice()
+                        .sort(function (a, b) {
+                            var ca = counts[a.id] || 0;
+                            var cb = counts[b.id] || 0;
+                            if (cb !== ca) return cb - ca;
+                            return (
+                                new Date(b.created_at) - new Date(a.created_at)
+                            );
+                        })
+                        .slice(0, 5);
+
+                    var maxCount = 1;
+                    sorted.forEach(function (t) {
+                        var c = counts[t.id] || 0;
+                        if (c > maxCount) maxCount = c;
+                    });
+
+                    els.chartAttemptsSub.textContent =
+                        "топ-" + sorted.length + " по числу попыток";
+
+                    var list = Utils.el("div", { className: "hbar-list" });
+                    sorted.forEach(function (t) {
+                        var c = counts[t.id] || 0;
+                        var pct = maxCount > 0 ? (c / maxCount) * 100 : 0;
+
+                        var row = Utils.el("div", { className: "hbar-row" }, [
+                            Utils.el("div", {
+                                className: "hbar-label",
+                                text: t.title,
+                                title: t.title,
+                            }),
+                            Utils.el("div", { className: "hbar-track" }, [
+                                Utils.el("div", {
+                                    className: "hbar-fill",
+                                    style: "width:" + pct + "%;",
+                                }),
+                            ]),
+                            Utils.el("div", {
+                                className: "hbar-value",
+                                text: String(c),
+                            }),
+                        ]);
+                        list.appendChild(row);
+                    });
+
+                    container.appendChild(list);
+                }
+
+                // ---------- КОЛЬЦЕВОЙ ГРАФИК ОЦЕНОК ----------
+                function renderGradesChart() {
+                    var container = els.chartGrades;
+                    Utils.clear(container);
+
+                    if (state.attempts.length === 0) {
+                        container.appendChild(
+                            Utils.el("p", {
+                                className: "text-muted",
+                                text: "Нет данных",
+                            }),
+                        );
+                        els.chartGradesSub.textContent = "";
+                        return;
+                    }
+
+                    var grades = {
+                        отлично: 0,
+                        хорошо: 0,
+                        удовлетворительно: 0,
+                        неудовлетворительно: 0,
+                    };
+                    state.attempts.forEach(function (a) {
+                        if (grades[a.grade] !== undefined) grades[a.grade]++;
+                    });
+
+                    var colors = {
+                        отлично: "#16a34a",
+                        хорошо: "#22c55e",
+                        удовлетворительно: "#eab308",
+                        неудовлетворительно: "#dc2626",
+                    };
+                    var labels = {
+                        отлично: "Отлично",
+                        хорошо: "Хорошо",
+                        удовлетворительно: "Удовл.",
+                        неудовлетворительно: "Неудовл.",
+                    };
+
+                    var total = state.attempts.length;
+                    els.chartGradesSub.textContent =
+                        "всего " +
+                        total +
+                        " " +
+                        (total === 1 ? "попытка" : "попыток");
+
+                    var entries = Object.keys(grades).filter(function (k) {
+                        return grades[k] > 0;
+                    });
+
+                    // SVG-кольцо
+                    var size = 160;
+                    var cx = size / 2;
+                    var cy = size / 2;
+                    var r = 58;
+                    var strokeW = 22;
+                    var circumference = 2 * Math.PI * r;
+
+                    var svgNS = "http://www.w3.org/2000/svg";
+                    var svg = document.createElementNS(svgNS, "svg");
+                    svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+                    svg.setAttribute("width", size);
+                    svg.setAttribute("height", size);
+
+                    // Фон
+                    var bg = document.createElementNS(svgNS, "circle");
+                    bg.setAttribute("cx", cx);
+                    bg.setAttribute("cy", cy);
+                    bg.setAttribute("r", r);
+                    bg.setAttribute("fill", "none");
+                    bg.setAttribute("stroke", "#f0f0f0");
+                    bg.setAttribute("stroke-width", strokeW);
+                    svg.appendChild(bg);
+
+                    var offset = 0;
+                    entries.forEach(function (key) {
+                        var value = grades[key];
+                        var fraction = value / total;
+                        var dashLen = fraction * circumference;
+                        var dashGap = circumference - dashLen;
+
+                        var circle = document.createElementNS(svgNS, "circle");
+                        circle.setAttribute("cx", cx);
+                        circle.setAttribute("cy", cy);
+                        circle.setAttribute("r", r);
+                        circle.setAttribute("fill", "none");
+                        circle.setAttribute("stroke", colors[key]);
+                        circle.setAttribute("stroke-width", strokeW);
+                        circle.setAttribute(
+                            "stroke-dasharray",
+                            dashLen + " " + dashGap,
+                        );
+                        circle.setAttribute("stroke-dashoffset", -offset);
+                        circle.setAttribute(
+                            "transform",
+                            "rotate(-90 " + cx + " " + cy + ")",
+                        );
+                        svg.appendChild(circle);
+
+                        offset += dashLen;
+                    });
+
+                    // Центральный текст
+                    var totalText = document.createElementNS(svgNS, "text");
+                    totalText.setAttribute("x", cx);
+                    totalText.setAttribute("y", cy + 3);
+                    totalText.setAttribute("text-anchor", "middle");
+                    totalText.setAttribute("font-size", "20");
+                    totalText.setAttribute("font-weight", "800");
+                    totalText.setAttribute("fill", "#0a0a0a");
+                    totalText.textContent = String(total);
+                    svg.appendChild(totalText);
+
+                    var subText = document.createElementNS(svgNS, "text");
+                    subText.setAttribute("x", cx);
+                    subText.setAttribute("y", cy + 20);
+                    subText.setAttribute("text-anchor", "middle");
+                    subText.setAttribute("font-size", "9");
+                    subText.setAttribute("fill", "#737373");
+                    subText.textContent = "попыток";
+                    svg.appendChild(subText);
+
+                    // Легенда
+                    var legend = Utils.el("div", { className: "donut-legend" });
+                    entries.forEach(function (key) {
+                        var pct = Math.round((grades[key] / total) * 100);
+                        var row = Utils.el(
+                            "div",
+                            { className: "donut-legend-row" },
+                            [
+                                Utils.el("span", {
+                                    className: "donut-legend-dot",
+                                    style:
+                                        "background-color:" + colors[key] + ";",
+                                }),
+                                Utils.el("span", {
+                                    className: "donut-legend-label",
+                                    text: labels[key],
+                                }),
+                                Utils.el("span", {
+                                    className: "donut-legend-value",
+                                    text: grades[key] + " (" + pct + "%)",
+                                }),
+                            ],
+                        );
+                        legend.appendChild(row);
+                    });
+
+                    var wrapper = Utils.el("div", { className: "donut-wrap" }, [
+                        svg,
+                        legend,
+                    ]);
+                    container.appendChild(wrapper);
+                }
+
+                // ---------- СПИСОК ТЕСТОВ + ПАГИНАЦИЯ ----------
+                function renderTestsPage() {
+                    var list = els.testsList;
+                    Utils.clear(list);
+
+                    if (state.tests.length === 0) {
+                        list.appendChild(
+                            Utils.el("div", { className: "empty-state" }, [
+                                Utils.el("p", {
+                                    className: "text-muted",
+                                    text: "У вас пока нет тестов.",
+                                }),
+                                Utils.el("p", {
+                                    className: "text-muted mt-1",
+                                    style: "font-size:0.8125rem;",
+                                    text: "Нажмите «Создать тест», чтобы создать первый.",
+                                }),
+                            ]),
+                        );
+                        els.pagination.hidden = true;
+                        return;
+                    }
+
+                    var totalPages = Math.ceil(state.tests.length / PAGE_SIZE);
+                    if (state.currentPage > totalPages)
+                        state.currentPage = totalPages;
+                    if (state.currentPage < 1) state.currentPage = 1;
+
+                    var start = (state.currentPage - 1) * PAGE_SIZE;
+                    var pageTests = state.tests.slice(start, start + PAGE_SIZE);
+
+                    var counts = {};
+                    state.attempts.forEach(function (a) {
+                        counts[a.test_id] = (counts[a.test_id] || 0) + 1;
+                    });
+
+                    pageTests.forEach(function (test) {
+                        list.appendChild(
+                            renderTestRow(test, counts[test.id] || 0),
+                        );
+                    });
+
+                    if (totalPages > 1) {
+                        els.pagination.hidden = false;
+                        els.paginationInfo.textContent =
+                            "Стр. " +
+                            state.currentPage +
+                            " из " +
+                            totalPages +
+                            " · всего " +
+                            state.tests.length;
+                        Utils.clear(els.paginationControls);
+
+                        var prevBtn = Utils.el("button", {
+                            className: "pagination-btn",
+                            text: "←",
+                            disabled:
+                                state.currentPage === 1 ? "disabled" : null,
+                            onClick: function () {
+                                state.currentPage--;
+                                renderTestsPage();
+                            },
+                        });
+                        els.paginationControls.appendChild(prevBtn);
+
+                        for (var p = 1; p <= totalPages; p++) {
+                            (function (page) {
+                                var btn = Utils.el("button", {
+                                    className:
+                                        "pagination-btn" +
+                                        (page === state.currentPage
+                                            ? " active"
+                                            : ""),
+                                    text: String(page),
+                                    onClick: function () {
+                                        state.currentPage = page;
+                                        renderTestsPage();
+                                    },
+                                });
+                                els.paginationControls.appendChild(btn);
+                            })(p);
+                        }
+
+                        var nextBtn = Utils.el("button", {
+                            className: "pagination-btn",
+                            text: "→",
+                            disabled:
+                                state.currentPage === totalPages
+                                    ? "disabled"
+                                    : null,
+                            onClick: function () {
+                                state.currentPage++;
+                                renderTestsPage();
+                            },
+                        });
+                        els.paginationControls.appendChild(nextBtn);
+                    } else {
+                        els.pagination.hidden = true;
+                    }
+                }
+
+                function renderTestRow(test, attemptCount) {
+                    var statusBadge = test.is_open
+                        ? Utils.el("span", {
+                              className: "badge-sm badge-open",
+                              text: "Открыт",
+                          })
+                        : Utils.el("span", {
+                              className: "badge-sm badge-closed",
+                              text: "Закрыт",
+                          });
+
+                    var info = Utils.el("div", { className: "test-row-info" }, [
+                        Utils.el("div", {
+                            className: "test-row-title",
+                            text: test.title,
+                        }),
+                        Utils.el("div", { className: "test-row-meta" }, [
+                            statusBadge,
+                            Utils.el("span", { text: "Код: " + test.code }),
+                            Utils.el("span", {
+                                text: "Попыток: " + attemptCount,
+                            }),
+                        ]),
+                    ]);
+
+                    var toggleBtn = Utils.el("button", {
+                        className: "btn btn-outline",
+                        text: test.is_open ? "Закрыть" : "Открыть",
+                        onClick: function () {
+                            toggleTestOpen(test);
+                        },
+                    });
+
+                    var editBtn = Utils.el("button", {
+                        className: "btn btn-outline",
+                        text: "Редакт.",
+                        onClick: function () {
+                            window.location.href =
+                                "builder.html?id=" +
+                                encodeURIComponent(test.id);
+                        },
+                    });
+
+                    var resultsBtn = Utils.el("button", {
+                        className: "btn btn-default btn-dark",
+                        text: "Результаты",
+                        onClick: function () {
+                            window.location.href =
+                                "teacher-results.html?test=" +
+                                encodeURIComponent(test.id);
+                        },
+                    });
+
+                    var deleteBtn = Utils.el("button", {
+                        className: "btn btn-destructive",
+                        text: "×",
+                        title: "Удалить",
+                        onClick: function () {
+                            deleteTest(test);
+                        },
+                    });
+
+                    var actions = Utils.el(
+                        "div",
+                        { className: "test-row-actions" },
+                        [resultsBtn, editBtn, toggleBtn, deleteBtn],
+                    );
+
+                    return Utils.el("div", { className: "test-row" }, [
+                        info,
+                        actions,
+                    ]);
+                }
+
+                function toggleTestOpen(test) {
+                    var client = Auth.getClient();
+                    var newState = !test.is_open;
+                    client
+                        .from("tests")
+                        .update({
+                            is_open: newState,
+                            updated_at: new Date().toISOString(),
+                        })
+                        .eq("id", test.id)
+                        .then(function (res) {
+                            if (res.error) throw res.error;
+                            Toast.success(
+                                newState ? "Тест открыт" : "Тест закрыт",
+                            );
+                            return loadData();
+                        })
+                        .catch(function (err) {
+                            Toast.error("Ошибка: " + (err.message || err));
+                        });
+                }
+
+                function deleteTest(test) {
+                    var overlay = Utils.el("div", {
+                        className: "dialog-overlay",
+                    });
+                    var dialog = Utils.el(
+                        "div",
+                        {
+                            className: "dialog",
+                            role: "dialog",
+                            "aria-modal": "true",
+                        },
+                        [
+                            Utils.el("div", { className: "dialog-header" }, [
+                                Utils.el("h3", {
+                                    className: "dialog-title",
+                                    text: "Удалить тест?",
+                                }),
+                                Utils.el("p", {
+                                    className: "dialog-description",
+                                    text:
+                                        "Тест «" +
+                                        test.title +
+                                        "» и все его вопросы и результаты будут удалены безвозвратно.",
+                                }),
+                            ]),
+                            Utils.el("div", { className: "dialog-footer" }, [
+                                Utils.el("button", {
+                                    className: "btn btn-outline",
+                                    text: "Отмена",
+                                    onClick: function () {
+                                        document.body.removeChild(overlay);
+                                    },
+                                }),
+                                Utils.el("button", {
+                                    className: "btn btn-destructive",
+                                    text: "Удалить",
+                                    onClick: function () {
+                                        document.body.removeChild(overlay);
+                                        var client = Auth.getClient();
+                                        client
+                                            .from("tests")
+                                            .delete()
+                                            .eq("id", test.id)
+                                            .then(function (res) {
+                                                if (res.error) throw res.error;
+                                                Toast.success("Тест удалён");
+                                                return loadData();
+                                            })
+                                            .catch(function (err) {
+                                                Toast.error(
+                                                    "Ошибка удаления: " +
+                                                        (err.message || err),
+                                                );
+                                            });
+                                    },
+                                }),
+                            ]),
+                        ],
+                    );
+                    overlay.appendChild(dialog);
+                    overlay.addEventListener("click", function (e) {
+                        if (e.target === overlay)
+                            document.body.removeChild(overlay);
+                    });
+                    document.body.appendChild(overlay);
+                }
+
+                // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+                function init() {
+                    els.statTotal = document.getElementById("stat-total");
+                    els.statTotalSub =
+                        document.getElementById("stat-total-sub");
+                    els.statOpen = document.getElementById("stat-open");
+                    els.statOpenSub = document.getElementById("stat-open-sub");
+                    els.statAttempts = document.getElementById("stat-attempts");
+                    els.statAttemptsSub =
+                        document.getElementById("stat-attempts-sub");
+                    els.statAvg = document.getElementById("stat-avg");
+                    els.statAvgSub = document.getElementById("stat-avg-sub");
+                    els.chartAttempts =
+                        document.getElementById("chart-attempts");
+                    els.chartAttemptsSub =
+                        document.getElementById("chart-attempts-sub");
+                    els.chartGrades = document.getElementById("chart-grades");
+                    els.chartGradesSub =
+                        document.getElementById("chart-grades-sub");
+                    els.testsList = document.getElementById("tests-list");
+                    els.pagination = document.getElementById("pagination");
+                    els.paginationInfo =
+                        document.getElementById("pagination-info");
+                    els.paginationControls = document.getElementById(
+                        "pagination-controls",
+                    );
+                    els.sidebarUser = document.getElementById("sidebar-user");
+
+                    document
+                        .getElementById("logout-btn")
+                        .addEventListener("click", function () {
+                            Auth.signOut()
+                                .then(function () {
+                                    window.location.href = "teacher.html";
+                                })
+                                .catch(function (err) {
+                                    Toast.error(
+                                        "Ошибка выхода: " +
+                                            (err.message || err),
+                                    );
+                                });
+                        });
+
+                    Auth.requireAuth()
+                        .then(function (session) {
+                            if (!session) return;
+                            els.sidebarUser.textContent =
+                                session.user.email || "";
+                            loadData().catch(function (err) {
+                                Toast.error(
+                                    "Ошибка загрузки: " + (err.message || err),
+                                );
+                            });
+                        })
+                        .catch(function (err) {
+                            Toast.error(
+                                "Ошибка авторизации: " + (err.message || err),
+                            );
+                        });
+                }
+
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", init);
+                } else {
+                    init();
+                }
+            })();
+        </script>
+    </body>
+</html>

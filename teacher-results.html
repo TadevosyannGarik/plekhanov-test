@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Результаты теста</title>
+        <link rel="stylesheet" href="css/shadcn.css" />
+    </head>
+    <body>
+        <div class="hero-bg" aria-hidden="true"></div>
+
+        <main
+            class="container"
+            style="padding-top: 1.5rem; padding-bottom: 4rem"
+        >
+            <div id="teacher-results-root"></div>
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+        <script src="js/config.js"></script>
+        <script src="js/supabase-client.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/toast.js"></script>
+        <script src="js/auth.js"></script>
+        <script src="js/results.js"></script>
+        <script>
+            (function initTheme() {
+                try {
+                    var saved = window.localStorage.getItem("theme");
+                    if (saved === "dark")
+                        document.documentElement.classList.add("dark");
+                    else if (saved === "light")
+                        document.documentElement.classList.remove("dark");
+                    else if (
+                        window.matchMedia &&
+                        window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches
+                    )
+                        document.documentElement.classList.add("dark");
+                } catch (e) {}
+            })();
+        </script>
+    </body>
+</html>

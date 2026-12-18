@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Тестирование студентов — Ереванский филиал РЭУ им. Плеханова
+        </title>
+        <link rel="stylesheet" href="css/shadcn.css" />
+        <style>
+            /* ============================================================
+       БАЗА
+       ============================================================ */
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                scroll-behavior: smooth;
+            }
+            body {
+                margin: 0;
+                background-color: #ffffff;
+                color: #0a0a0a;
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+                font-size: 15px;
+                line-height: 1.5;
+                overflow-x: hidden;
+            }
+            .container {
+                width: 100%;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 0 1.5rem;
+            }
+            .container-narrow {
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 0 1.5rem;
+            }
+
+            /* ============================================================
+       НАВБАР
+       ============================================================ */
+            .nav {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background-color: rgba(255, 255, 255, 0.85);
+                backdrop-filter: saturate(180%) blur(12px);
+                -webkit-backdrop-filter: saturate(180%) blur(12px);
+                border-bottom: 1px solid #e5e5e5;
+            }
+            .nav-inner {
+                height: 3.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 700;
+                font-size: 0.9375rem;
+                color: #0a0a0a;
+                text-decoration: none;
+            }
+            .brand-mark {
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 0.375rem;
+                background-color: #0a0a0a;
+                color: #ffffff;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 0.625rem;
+            }
+            .nav-links {
+                display: none;
+                align-items: center;
+                gap: 0.125rem;
+                font-size: 0.8125rem;
+                color: #737373;
+            }
+            .nav-links a {
+                padding: 0.375rem 0.625rem;
+                border-radius: 0.375rem;
+                text-decoration: none;
+                color: inherit;
+                transition:
+                    color 0.15s ease,
+                    background-color 0.15s ease;
+            }
+            .nav-links a:hover {
+                color: #0a0a0a;
+                background-color: #f5f5f5;
+            }
+            .nav-actions {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+            .nav-actions .btn {
+                height: 2rem;
+                padding: 0 0.875rem;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                border-radius: 0.375rem;
+            }
+            @media (min-width: 768px) {
+                .nav-links {
+                    display: flex;
+                }
+            }
+
+            /* ============================================================
+       ГЕРОЙ
+       ============================================================ */
+            .hero {
+                padding: 4rem 0 3.5rem;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            .hero-inner {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+                align-items: center;
+            }
+            @media (min-width: 960px) {
+                .hero-inner {
+                    grid-template-columns: 1fr 1fr;
+                    gap: 3rem;
+                }
+            }
+            .hero-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
+                padding: 0.25rem 0.625rem;
+                border-radius: 9999px;
+                border: 1px solid #e5e5e5;
+                background-color: #fafafa;
+                font-size: 0.75rem;
+                font-weight: 500;
+                color: #525252;
+                margin-bottom: 1.125rem;
+            }
+            .eyebrow-dot {
+                width: 0.375rem;
+                height: 0.375rem;
+                border-radius: 9999px;
+                background-color: #22c55e;
+            }
+            .hero-h1 {
+                font-size: clamp(2rem, 4vw, 3rem);
+                font-weight: 800;
+                letter-spacing: -0.04em;
+                line-height: 1.05;
+                margin: 0 0 1rem;
+                color: #0a0a0a;
+            }
+            .hero-lead {
+                font-size: 1.0625rem;
+                color: #525252;
+                line-height: 1.55;
+                margin: 0 0 1.75rem;
+            }
+            .hero-cta {
+                display: flex;
+                gap: 0.625rem;
+                flex-wrap: wrap;
+                margin-bottom: 2rem;
+            }
+            .hero-cta .btn {
+                height: 2.75rem;
+                padding: 0 1.25rem;
+                font-size: 0.9375rem;
+                font-weight: 500;
+                border-radius: 0.5rem;
+            }
+            .btn-dark {
+                background-color: #0a0a0a;
+                color: #ffffff;
+                border: 1px solid #0a0a0a;
+            }
+            .btn-dark:hover {
+                background-color: #262626;
+            }
+            .hero-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid #f0f0f0;
+            }
+            .hero-stat-value {
+                font-size: 1.375rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                color: #0a0a0a;
+                line-height: 1;
+            }
+            .hero-stat-label {
+                font-size: 0.75rem;
+                color: #737373;
+                margin-top: 0.25rem;
+            }
+
+            /* Визуал справа */
+            .hero-visual {
+                position: relative;
+                height: 22rem;
+                display: none;
+            }
+            @media (min-width: 960px) {
+                .hero-visual {
+                    display: block;
+                }
+            }
+            .hero-visual-grid {
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(#f0f0f0 1px, transparent 1px),
+                    linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+                background-size: 2rem 2rem;
+                border-radius: 0.75rem;
+                border: 1px solid #e5e5e5;
+                overflow: hidden;
+            }
+            .float-card {
+                position: absolute;
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.5rem;
+                padding: 0.75rem 1rem;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+                min-width: 10rem;
+            }
+            .float-card-1 {
+                top: 1.5rem;
+                left: 1.5rem;
+            }
+            .float-card-2 {
+                top: 7rem;
+                right: 1.5rem;
+            }
+            .float-card-3 {
+                bottom: 1.5rem;
+                left: 3.5rem;
+            }
+            .float-label {
+                font-size: 0.625rem;
+                color: #737373;
+                margin-bottom: 0.25rem;
+            }
+            .float-value {
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: #0a0a0a;
+            }
+            .float-badge {
+                display: inline-block;
+                padding: 0.0625rem 0.375rem;
+                border-radius: 0.25rem;
+                font-size: 0.625rem;
+                font-weight: 600;
+                background-color: #dcfce7;
+                color: #16a34a;
+                margin-top: 0.25rem;
+            }
+
+            /* ============================================================
+       СЕКЦИИ
+       ============================================================ */
+            .section {
+                padding: 4rem 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            .section-alt {
+                background-color: #fafafa;
+            }
+            .section-head {
+                text-align: center;
+                max-width: 40rem;
+                margin: 0 auto 2.5rem;
+            }
+            .section-eyebrow {
+                display: inline-block;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #737373;
+                margin-bottom: 0.625rem;
+            }
+            .section-title {
+                font-size: clamp(1.5rem, 3vw, 2rem);
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                line-height: 1.15;
+                margin: 0 0 0.625rem;
+                color: #0a0a0a;
+            }
+            .section-lead {
+                font-size: 1rem;
+                color: #525252;
+                line-height: 1.55;
+                margin: 0;
+            }
+
+            /* ============================================================
+       БЛОК С КОДОМ
+       ============================================================ */
+            .code-layout {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                align-items: center;
+            }
+            @media (min-width: 960px) {
+                .code-layout {
+                    grid-template-columns: 1fr 1fr;
+                    gap: 3rem;
+                }
+            }
+            .code-info {
+                max-width: 32rem;
+            }
+            .code-panel {
+                width: 100%;
+                max-width: 28rem;
+                margin: 0 auto;
+                padding: 1.75rem;
+                border-radius: 0.75rem;
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            }
+            .code-panel .input {
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                color: #0a0a0a;
+            }
+            .code-panel .input:focus {
+                border-color: #0a0a0a;
+                box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+            }
+
+            /* ============================================================
+       ПРЕИМУЩЕСТВА
+       ============================================================ */
+            .features-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            @media (min-width: 640px) {
+                .features-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (min-width: 1024px) {
+                .features-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+            .feature-card {
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                padding: 1.25rem;
+                transition:
+                    transform 0.2s ease,
+                    border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+            }
+            .feature-card:hover {
+                transform: translateY(-2px);
+                border-color: #d4d4d4;
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            }
+            .feature-icon {
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: 0.5rem;
+                background-color: #f5f5f5;
+                color: #0a0a0a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 0.875rem;
+            }
+            .feature-title {
+                font-size: 0.9375rem;
+                font-weight: 700;
+                margin: 0 0 0.375rem;
+                color: #0a0a0a;
+            }
+            .feature-text {
+                font-size: 0.875rem;
+                color: #737373;
+                line-height: 1.5;
+                margin: 0;
+            }
+
+            /* ============================================================
+       ТИПЫ ВОПРОСОВ
+       ============================================================ */
+            .types-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            @media (min-width: 640px) {
+                .types-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media (min-width: 1024px) {
+                .types-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .type-card {
+                display: flex;
+                align-items: center;
+                gap: 0.875rem;
+                padding: 1rem 1.125rem;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                background-color: #ffffff;
+                transition:
+                    transform 0.15s ease,
+                    border-color 0.15s ease;
+            }
+            .type-card:hover {
+                transform: translateY(-2px);
+                border-color: #d4d4d4;
+            }
+            .type-num {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 0.375rem;
+                background-color: #0a0a0a;
+                color: #ffffff;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                font-size: 0.8125rem;
+                flex-shrink: 0;
+            }
+            .type-info {
+                display: flex;
+                flex-direction: column;
+                gap: 0.125rem;
+            }
+            .type-name {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: #0a0a0a;
+            }
+            .type-desc {
+                font-size: 0.75rem;
+                color: #737373;
+            }
+
+            /* ============================================================
+       КАК ЭТО РАБОТАЕТ
+       ============================================================ */
+            .steps {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            @media (min-width: 768px) {
+                .steps {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+            .step {
+                background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 0.625rem;
+                padding: 1.5rem;
+            }
+            .step-num {
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: 0.5rem;
+                background-color: #f5f5f5;
+                color: #0a0a0a;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 800;
+                font-size: 0.875rem;
+                margin-bottom: 0.875rem;
+            }
+            .step-title {
+                font-size: 1rem;
+                font-weight: 700;
+                margin: 0 0 0.375rem;
+                color: #0a0a0a;
+            }
+            .step-text {
+                font-size: 0.875rem;
+                color: #737373;
+                line-height: 1.5;
+                margin: 0;
+            }
+
+            /* ============================================================
+       CTA
+       ============================================================ */
+            .cta-section {
+                padding: 4rem 0;
+            }
+            .cta-box {
+                background-color: #0a0a0a;
+                color: #ffffff;
+                border-radius: 1rem;
+                padding: 3rem 2rem;
+                text-align: center;
+            }
+            .cta-title {
+                font-size: clamp(1.5rem, 3vw, 2rem);
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                margin: 0 0 0.625rem;
+                color: #ffffff;
+            }
+            .cta-text {
+                font-size: 1rem;
+                color: rgba(255, 255, 255, 0.7);
+                max-width: 32rem;
+                margin: 0 auto 1.75rem;
+                line-height: 1.55;
+            }
+            .cta-actions {
+                display: flex;
+                gap: 0.625rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .cta-actions .btn {
+                height: 2.75rem;
+                padding: 0 1.25rem;
+                font-size: 0.9375rem;
+                font-weight: 500;
+                border-radius: 0.5rem;
+            }
+            .btn-light {
+                background-color: #ffffff;
+                color: #0a0a0a;
+                border: 1px solid #ffffff;
+            }
+            .btn-light:hover {
+                background-color: #e5e5e5;
+            }
+            .btn-ghost-light {
+                background-color: transparent;
+                color: #ffffff;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .btn-ghost-light:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+
+            /* ============================================================
+       ФУТЕР
+       ============================================================ */
+            .footer {
+                border-top: 1px solid #e5e5e5;
+                padding: 1.5rem 0;
+            }
+            .footer-inner {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+                flex-wrap: wrap;
+                font-size: 0.8125rem;
+                color: #737373;
+            }
+
+            /* ============================================================
+       АНИМАЦИИ
+       ============================================================ */
+            .fade-up {
+                opacity: 0;
+                transform: translateY(1rem);
+                transition:
+                    opacity 0.5s ease,
+                    transform 0.5s ease;
+            }
+            .fade-up.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .fade-up.delay-1 {
+                transition-delay: 0.06s;
+            }
+            .fade-up.delay-2 {
+                transition-delay: 0.12s;
+            }
+            .fade-up.delay-3 {
+                transition-delay: 0.18s;
+            }
+            .fade-up.delay-4 {
+                transition-delay: 0.24s;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                html {
+                    scroll-behavior: auto;
+                }
+                .fade-up {
+                    opacity: 1;
+                    transform: none;
+                    transition: none;
+                }
+                .feature-card:hover,
+                .type-card:hover {
+                    transform: none;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .hero {
+                    padding: 3rem 0 2.5rem;
+                }
+                .section {
+                    padding: 3rem 0;
+                }
+                .cta-section {
+                    padding: 3rem 0;
+                }
+                .brand span.brand-text {
+                    display: none;
+                }
+                .cta-box {
+                    padding: 2.5rem 1.25rem;
+                }
+                .hero-stats {
+                    gap: 0.75rem;
+                }
+                .hero-stat-value {
+                    font-size: 1.125rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- НАВБАР -->
+        <header class="nav">
+            <div class="container">
+                <div class="nav-inner">
+                    <a href="index.html" class="brand">
+                        <span class="brand-mark">РЭУ</span>
+                        <span class="brand-text">Тестирование</span>
+                    </a>
+                    <nav class="nav-links" aria-label="Основная навигация">
+                        <a href="#features">Возможности</a>
+                        <a href="#types">Типы вопросов</a>
+                        <a href="#how">Как это работает</a>
+                    </nav>
+                    <div class="nav-actions">
+                        <a href="teacher.html" class="btn btn-outline">Войти</a>
+                        <a
+                            href="#start"
+                            class="btn btn-default btn-dark"
+                            id="nav-start-btn"
+                            >Пройти тест</a
+                        >
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ГЕРОЙ -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-inner">
+                    <div>
+                        <div class="fade-up">
+                            <span class="hero-eyebrow">
+                                <span class="eyebrow-dot"></span>
+                                Ереванский филиал РЭУ им. Г. В. Плеханова
+                            </span>
+                        </div>
+                        <h1 class="hero-h1 fade-up delay-1">
+                            Тестирование студентов онлайн
+                        </h1>
+                        <p class="hero-lead fade-up delay-2">
+                            Создавайте тесты с шестью типами вопросов, проходите
+                            их по коду и получайте мгновенный результат. Без
+                            регистрации для студентов.
+                        </p>
+                        <div class="hero-cta fade-up delay-3">
+                            <a
+                                href="#start"
+                                class="btn btn-dark"
+                                id="hero-start-btn"
+                                >Пройти тест</a
+                            >
+                            <a href="teacher.html" class="btn btn-outline"
+                                >Войти как преподаватель</a
+                            >
+                        </div>
+                        <div class="hero-stats fade-up delay-4">
+                            <div>
+                                <div class="hero-stat-value">6</div>
+                                <div class="hero-stat-label">
+                                    типов вопросов
+                                </div>
+                            </div>
+                            <div>
+                                <div class="hero-stat-value">0</div>
+                                <div class="hero-stat-label">регистраций</div>
+                            </div>
+                            <div>
+                                <div class="hero-stat-value">∞</div>
+                                <div class="hero-stat-label">тестов</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="hero-visual-grid"></div>
+                        <div class="float-card float-card-1">
+                            <div class="float-label">Вопрос 1 из 6</div>
+                            <div class="float-value">Столица Армении?</div>
+                            <div class="float-badge">Лёгкий · 1 балл</div>
+                        </div>
+                        <div class="float-card float-card-2">
+                            <div class="float-label">Результат</div>
+                            <div class="float-value">92%</div>
+                            <div class="float-badge">Отлично</div>
+                        </div>
+                        <div class="float-card float-card-3">
+                            <div class="float-label">Пропуск</div>
+                            <div class="float-value">Прив•т, мир!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК С КОДОМ -->
+        <section class="section" id="start">
+            <div class="container">
+                <div class="code-layout">
+                    <div class="code-info">
+                        <span class="section-eyebrow fade-up">Начать</span>
+                        <h2
+                            class="section-title fade-up delay-1"
+                            style="text-align: left"
+                        >
+                            Введите код теста
+                        </h2>
+                        <p class="section-lead fade-up delay-2">
+                            6-значный код выдаёт преподаватель. Регистрация не
+                            нужна — достаточно указать ФИО и группу.
+                        </p>
+                    </div>
+                    <div class="code-panel fade-up delay-2">
+                        <form class="hero-form" id="code-form" novalidate>
+                            <label
+                                for="test-code"
+                                class="text-sm font-semibold"
+                                style="
+                                    color: #0a0a0a;
+                                    display: block;
+                                    margin-bottom: 0.375rem;
+                                "
+                            >
+                                Код теста
+                            </label>
+                            <input
+                                type="text"
+                                id="test-code"
+                                class="input input-lg"
+                                inputmode="numeric"
+                                maxlength="6"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                placeholder="000000"
+                                aria-describedby="code-error"
+                            />
+                            <div
+                                class="hero-error"
+                                id="code-error"
+                                role="alert"
+                                style="
+                                    min-height: 1.25rem;
+                                    color: #dc2626;
+                                    font-size: 0.875rem;
+                                    margin: 0.25rem 0;
+                                "
+                            ></div>
+                            <button
+                                type="submit"
+                                class="btn btn-default btn-dark w-full"
+                                id="start-btn"
+                                style="height: 2.75rem; font-size: 0.9375rem"
+                            >
+                                Начать тест
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРЕИМУЩЕСТВА -->
+        <section class="section section-alt" id="features">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-eyebrow fade-up">Возможности</span>
+                    <h2 class="section-title fade-up delay-1">
+                        Всё для современного тестирования
+                    </h2>
+                    <p class="section-lead fade-up delay-2">
+                        Продуманный конструктор, безопасное хранение ответов и
+                        удобный интерфейс.
+                    </p>
+                </div>
+                <div class="features-grid fade-up delay-2">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M12 20h9" />
+                                <path
+                                    d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"
+                                />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Конструктор тестов</h3>
+                        <p class="feature-text">
+                            Шесть типов вопросов, живой предпросмотр, настройка
+                            сложности и баллов.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect
+                                    x="3"
+                                    y="11"
+                                    width="18"
+                                    height="11"
+                                    rx="2"
+                                />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Безопасность</h3>
+                        <p class="feature-text">
+                            Правильные ответы хранятся отдельно и недоступны
+                            студентам.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Мгновенный результат</h3>
+                        <p class="feature-text">
+                            Процент, оценка и баллы сразу после завершения
+                            теста.
+                        </p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect
+                                    x="5"
+                                    y="2"
+                                    width="14"
+                                    height="20"
+                                    rx="2"
+                                />
+                                <path d="M12 18h.01" />
+                            </svg>
+                        </div>
+                        <h3 class="feature-title">Удобно на телефоне</h3>
+                        <p class="feature-text">
+                            Адаптивный интерфейс и математическая клавиатура
+                            MathLive.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ТИПЫ ВОПРОСОВ -->
+        <section class="section" id="types">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-eyebrow fade-up">Типы вопросов</span>
+                    <h2 class="section-title fade-up delay-1">
+                        Шесть типов на выбор
+                    </h2>
+                    <p class="section-lead fade-up delay-2">
+                        Для каждого типа настраивается сложность, баллы и режим
+                        подсчёта.
+                    </p>
+                </div>
+                <div class="types-grid fade-up delay-2">
+                    <div class="type-card">
+                        <span class="type-num">1</span>
+                        <div class="type-info">
+                            <span class="type-name">Один верный вариант</span>
+                            <span class="type-desc"
+                                >Радиокнопки, полный балл или 0</span
+                            >
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="type-num">2</span>
+                        <div class="type-info">
+                            <span class="type-name">Несколько верных</span>
+                            <span class="type-desc"
+                                >Частичный или строгий подсчёт</span
+                            >
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="type-num">3</span>
+                        <div class="type-info">
+                            <span class="type-name">Ввод текста</span>
+                            <span class="type-desc"
+                                >Несколько допустимых ответов</span
+                            >
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="type-num">4</span>
+                        <div class="type-info">
+                            <span class="type-name">Пропущенные буквы</span>
+                            <span class="type-desc"
+                                >Автопереход между пропусками</span
+                            >
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="type-num">5</span>
+                        <div class="type-info">
+                            <span class="type-name">Знаки препинания</span>
+                            <span class="type-desc"
+                                >Клик по промежутку — выбор знака</span
+                            >
+                        </div>
+                    </div>
+                    <div class="type-card">
+                        <span class="type-num">6</span>
+                        <div class="type-info">
+                            <span class="type-name">Математика</span>
+                            <span class="type-desc"
+                                >MathLive, LaTeX, экранная клавиатура</span
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- КАК ЭТО РАБОТАЕТ -->
+        <section class="section section-alt" id="how">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-eyebrow fade-up"
+                        >Как это работает</span
+                    >
+                    <h2 class="section-title fade-up delay-1">
+                        Три шага для студента
+                    </h2>
+                    <p class="section-lead fade-up delay-2">
+                        Никаких регистраций и лишних действий.
+                    </p>
+                </div>
+                <div class="steps fade-up delay-2">
+                    <div class="step">
+                        <div class="step-num">01</div>
+                        <h3 class="step-title">Получите код</h3>
+                        <p class="step-text">
+                            Преподаватель выдаёт 6-значный код теста. Его можно
+                            передать устно, в чате или на доске.
+                        </p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">02</div>
+                        <h3 class="step-title">Введите данные</h3>
+                        <p class="step-text">
+                            Укажите ФИО и группу — регистрация не нужна. Одна
+                            попытка на пару «ФИО + группа».
+                        </p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">03</div>
+                        <h3 class="step-title">Пройдите тест</h3>
+                        <p class="step-text">
+                            Ответьте на вопросы и сразу увидите результат:
+                            процент, оценку и баллы.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-box fade-up">
+                    <h2 class="cta-title">Готовы начать?</h2>
+                    <p class="cta-text">
+                        Введите код теста или войдите как преподаватель, чтобы
+                        создать новый тест.
+                    </p>
+                    <div class="cta-actions">
+                        <a
+                            href="#start"
+                            class="btn btn-light"
+                            id="cta-start-btn"
+                            >Пройти тест</a
+                        >
+                        <a href="teacher.html" class="btn btn-ghost-light"
+                            >Войти как преподаватель</a
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ФУТЕР -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-inner">
+                    <span
+                        >Ереванский филиал РЭУ им. Г. В. Плеханова ·
+                        Тестирование студентов</span
+                    >
+                    <span>© 2025</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- СКРИПТЫ -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+        <script src="js/config.js"></script>
+        <script src="js/supabase-client.js"></script>
+        <script src="js/utils.js"></script>
+        <script src="js/toast.js"></script>
+        <script>
+            (function () {
+                "use strict";
+
+                (function initReveal() {
+                    var els = document.querySelectorAll(".fade-up");
+                    if (
+                        !("IntersectionObserver" in window) ||
+                        Utils.prefersReducedMotion()
+                    ) {
+                        els.forEach(function (el) {
+                            el.classList.add("visible");
+                        });
+                        return;
+                    }
+                    var observer = new IntersectionObserver(
+                        function (entries) {
+                            entries.forEach(function (entry) {
+                                if (entry.isIntersecting) {
+                                    entry.target.classList.add("visible");
+                                    observer.unobserve(entry.target);
+                                }
+                            });
+                        },
+                        { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
+                    );
+                    els.forEach(function (el) {
+                        observer.observe(el);
+                    });
+                })();
+
+                var form = document.getElementById("code-form");
+                var input = document.getElementById("test-code");
+                var errorEl = document.getElementById("code-error");
+
+                input.addEventListener("input", function () {
+                    var cleaned = input.value.replace(/\D/g, "").slice(0, 6);
+                    if (input.value !== cleaned) input.value = cleaned;
+                    errorEl.textContent = "";
+                });
+
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    errorEl.textContent = "";
+                    var code = input.value.trim();
+                    if (code.length !== 6) {
+                        errorEl.textContent = "Введите 6-значный код теста";
+                        input.focus();
+                        return;
+                    }
+                    window.location.href =
+                        "exam.html?code=" + encodeURIComponent(code);
+                });
+
+                ["nav-start-btn", "hero-start-btn", "cta-start-btn"].forEach(
+                    function (id) {
+                        var btn = document.getElementById(id);
+                        if (!btn) return;
+                        btn.addEventListener("click", function (e) {
+                            e.preventDefault();
+                            var target = document.getElementById("start");
+                            if (target) {
+                                target.scrollIntoView({
+                                    behavior: Utils.prefersReducedMotion()
+                                        ? "auto"
+                                        : "smooth",
+                                    block: "start",
+                                });
+                                setTimeout(function () {
+                                    input.focus();
+                                }, 400);
+                            }
+                        });
+                    },
+                );
+            })();
+        </script>
+    </body>
+</html>
